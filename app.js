@@ -326,11 +326,20 @@ function initEventListeners() {
         const name = nameInput.value.trim();
         const xyz = xyzInput.value.trim();
 
-        if (name && xyz) {
+        if (xyz) {
+            let finalName = name;
+            if (!finalName) {
+                const noneNums = molecules
+                    .map(m => m.name.match(/^None(\d+)$/))
+                    .filter(Boolean)
+                    .map(m => parseInt(m[1], 10));
+                const next = noneNums.length > 0 ? Math.max(...noneNums) + 1 : 1;
+                finalName = `None${next}`;
+            }
             if (editingId !== null) {
-                updateMolecule(editingId, name, xyz);
+                updateMolecule(editingId, finalName, xyz);
             } else {
-                addMolecule(name, xyz);
+                addMolecule(finalName, xyz);
             }
             dialog.close();
         }
