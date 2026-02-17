@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://3dmol.org; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://3dmol.org https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>XYZ Molecular Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://3Dmol.org/build/3Dmol-min.js" integrity="sha384-jNVrIfISjVoQoaV1PRW7Z0GIgqyxYVNEKpTfz5Sn/+z8/XXuNRr43E0h+0aU+Cwv" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>XYZ Molecular Viewer</h1>
+            <div class="theme-switcher">
+                <button data-theme="auto" class="active">Auto</button>
+                <button data-theme="light">Light</button>
+                <button data-theme="dark">Dark</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="viewer"></div>
+
+            <aside class="controls">
+                <section class="molecule-list">
+                    <h2>Molecules</h2>
+                    <div id="molecule-items"></div>
+                    <button id="add-molecule" class="btn-primary">+ Add Molecule</button>
+                </section>
+            </aside>
+        </main>
+    </div>
+
+    <dialog id="add-dialog">
+        <form method="dialog">
+            <h3>Add Molecule</h3>
+            <div class="form-group">
+                <label for="mol-name">Name</label>
+                <input type="text" id="mol-name" placeholder="e.g., Water" required>
+            </div>
+            <div class="form-group">
+                <label for="mol-xyz">XYZ Data</label>
+                <textarea id="mol-xyz" rows="8" placeholder="O 0 0 0&#10;H 0.96 0 0&#10;H -0.24 0.93 0" required></textarea>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="btn-secondary" id="cancel-add">Cancel</button>
+                <button type="submit" class="btn-primary" id="confirm-add">Add</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="app.js"></script>
+</body>
+</html>
