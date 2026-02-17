@@ -25,6 +25,7 @@ let viewer;
 const molecules = [];
 let moleculeId = 0;
 let editingId = null;
+let showLabels = true;
 
 function convertToStandardXYZ(xyzData) {
     const lines = xyzData.trim().split('\n').filter(line => line.trim());
@@ -41,13 +42,70 @@ function initViewer() {
     });
 }
 
+function addAtomLabels(xyzData) {
+    const lines = xyzData.trim().split('\n').filter(line => line.trim());
+    const labels = [];
+    const elementCounts = {};
+
+    lines.forEach(line => {
+        const parts = line.trim().split(/\s+/);
+        if (parts.length >= 4) {
+            const element = parts[0];
+            const x = parseFloat(parts[1]);
+            const y = parseFloat(parts[2]);
+            const z = parseFloat(parts[3]);
+
+            elementCounts[element] = (elementCounts[element] || 0) + 1;
+            const labelText = `${element}${elementCounts[element]}`;
+
+            const label = viewer.addLabel(labelText, {
+                position: { x, y, z },
+                fontSize: 12,
+                fontColor: 'white',
+                backgroundOpacity: 0.6,
+                backgroundColor: '#333333'
+            });
+            labels.push(label);
+        }
+    });
+
+    return labels;
+}
+
+function removeAtomLabels(labels) {
+    if (labels) {
+        labels.forEach(label => viewer.removeLabel(label));
+    }
+}
+
+function toggleAllLabels(visible) {
+    showLabels = visible;
+    molecules.forEach(mol => {
+        if (mol.labels && mol.visible) {
+            mol.labels.forEach(label => {
+                if (visible) {
+                    label.show();
+                } else {
+                    label.hide();
+                }
+            });
+        }
+    });
+    viewer.render();
+}
+
 function addMolecule(name, xyzData) {
     const standardXYZ = convertToStandardXYZ(xyzData);
     const model = viewer.addModel(standardXYZ, 'xyz');
     model.setStyle({}, { sphere: { scale: 0.3 }, stick: {} });
 
+    const labels = addAtomLabels(xyzData);
+    if (!showLabels) {
+        labels.forEach(label => label.hide());
+    }
+
     const id = moleculeId++;
-    molecules.push({ id, name, xyz: xyzData, model, visible: true });
+    molecules.push({ id, name, xyz: xyzData, model, labels, visible: true });
 
     renderMoleculeList();
     viewer.zoomTo();
@@ -61,11 +119,17 @@ function updateMolecule(id, name, xyzData) {
     if (!mol) return;
 
     viewer.removeModel(mol.model);
+    removeAtomLabels(mol.labels);
 
     const standardXYZ = convertToStandardXYZ(xyzData);
     const newModel = viewer.addModel(standardXYZ, 'xyz');
     newModel.setStyle({}, { sphere: { scale: 0.3 }, stick: {} });
 
+    const newLabels = addAtomLabels(xyzData);
+
+    if (!mol.visible || !showLabels) {
+        newLabels.forEach(label => label.hide());
+    }
     if (!mol.visible) {
         newModel.hide();
     }
@@ -73,6 +137,7 @@ function updateMolecule(id, name, xyzData) {
     mol.name = name;
     mol.xyz = xyzData;
     mol.model = newModel;
+    mol.labels = newLabels;
 
     renderMoleculeList();
     viewer.zoomTo();
@@ -85,6 +150,7 @@ function removeMolecule(id) {
 
     const mol = molecules[index];
     viewer.removeModel(mol.model);
+    removeAtomLabels(mol.labels);
     molecules.splice(index, 1);
 
     renderMoleculeList();
@@ -98,8 +164,14 @@ function toggleMolecule(id, visible) {
     mol.visible = visible;
     if (visible) {
         mol.model.show();
+        if (mol.labels && showLabels) {
+            mol.labels.forEach(label => label.show());
+        }
     } else {
         mol.model.hide();
+        if (mol.labels) {
+            mol.labels.forEach(label => label.hide());
+        }
     }
     viewer.render();
 }
@@ -210,6 +282,10 @@ function initEventListeners() {
         }
     });
 
+    document.getElementById('show-labels').addEventListener('change', e => {
+        toggleAllLabels(e.target.checked);
+    });
+
     document.getElementById('molecule-items').addEventListener('change', e => {
         if (e.target.type === 'checkbox') {
             const id = parseInt(e.target.id.replace('mol-', ''));
@@ -229,7 +305,7 @@ function initEventListeners() {
 
     document.getElementById('molecule-items').addEventListener('dblclick', e => {
         const item = e.target.closest('.molecule-item');
-        if (item && !e.target.classList.contains('delete-btn') && !e.target.classList.contains('edit-btn')) {
+        if (item && e.target.type !== 'checkbox' && !e.target.classList.contains('delete-btn') && !e.target.classList.contains('edit-btn')) {
             const id = parseInt(item.dataset.id);
             openEditDialog(id);
         }
