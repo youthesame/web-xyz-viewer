@@ -1,3 +1,5 @@
+![XYZ Molecular Viewer](.github/xyz-molecular-viewer.png)
+
 # XYZ Molecule Viewer
 
 A simple XYZ molecule viewer for GitHub Pages. Displays multiple XYZ structures and allows toggling their visibility using checkboxes.
