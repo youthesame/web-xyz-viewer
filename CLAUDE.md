@@ -8,7 +8,7 @@ A simple XYZ molecule viewer for GitHub Pages. Displays multiple XYZ structures 
 
 ## Tech Stack
 
-- **3Dmol.js**: 3D molecular visualization library (via CDN)
+- **3Dmol.js**: Vendored 3D molecular visualization library (`vendor/3Dmol-min.js`)
 - **Figtree**: Font from Google Fonts (https://fonts.google.com/specimen/Figtree)
 - **Vanilla HTML/CSS/JS**: No frameworks, simple static site
 - **GitHub Pages**: Deployment target
@@ -37,7 +37,8 @@ Open http://localhost:8000 in your browser
 /
 ├── index.html      # Main HTML, loads 3Dmol.js
 ├── style.css       # Styles (dark mode support using CSS variables)
-└── app.js          # XYZ parsing, 3Dmol control, UI control
+├── app.js          # XYZ parsing, 3Dmol control, UI control
+└── vendor/         # Vendored 3Dmol.js bundle and license notice
 ```
 
 ## Implementation Notes

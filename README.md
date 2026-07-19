@@ -9,7 +9,7 @@ A simple XYZ molecule viewer for GitHub Pages. Displays multiple XYZ structures 
 - Multiple XYZ structure support
 - Individual visibility toggle for each molecule
 - Dark mode (auto / light / dark)
-- 3D visualization with 3Dmol.js
+- 3D visualization with the vendored 3Dmol.js v2.5.5
 
 ## Usage
 
@@ -40,3 +40,7 @@ Open http://localhost:8000
 ## License
 
 MIT
+
+The vendored 3Dmol.js v2.5.5 is licensed under BSD-3-Clause. Its upstream
+copyright and license notices are included in
+`vendor/3Dmol-min.js.LICENSE.txt`.
